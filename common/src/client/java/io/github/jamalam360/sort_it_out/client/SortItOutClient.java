@@ -23,6 +23,7 @@ import io.github.jamalam360.sort_it_out.util.CreativeModeTabLookup;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -94,20 +95,17 @@ public class SortItOutClient {
 	private static void postLevelTick(ClientLevel level) {
 		while (sortKeyMapping.consumeClick()) {
 			if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> containerScreen) {
-				int mouseX = (int) (Minecraft.getInstance().mouseHandler.xpos() * (double) Minecraft.getInstance().getWindow().getGuiScaledWidth() / (double) Minecraft.getInstance().getWindow().getScreenWidth());
-				int mouseY = (int) (Minecraft.getInstance().mouseHandler.ypos() * (double) Minecraft.getInstance().getWindow().getGuiScaledHeight() / (double) Minecraft.getInstance().getWindow().getScreenHeight());
-
-				Slot slot = ((AbstractContainerScreenAccessor) containerScreen).invokeGetHoveredSlot(mouseX, mouseY);
+				SlotWidget slot = ((AbstractContainerScreenAccessor) containerScreen).invokeGetHoveredSlot();
 				if (slot == null) {
 					return;
 				}
 
-				sortOnEitherSide(Minecraft.getInstance().player.containerMenu, slot);
+				sortOnEitherSide(Minecraft.getInstance().player.containerMenu, slot.slot());
 			}
 		}
 	}
 
-	private static void renderContainerForeground(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, double delta) {
+	private static void renderContainerForeground(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
 		if (isSlotIndexOverlayEnabled) {
 			Identifier type;
 

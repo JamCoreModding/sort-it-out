@@ -3,31 +3,23 @@ package io.github.jamalam360.sort_it_out.client.gui;
 import io.github.jamalam360.sort_it_out.SortItOut;
 import io.github.jamalam360.sort_it_out.client.SortItOutClient;
 import io.github.jamalam360.sort_it_out.client.worker.ClientSortWorker;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.SpriteIconButton;
-import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.components.*;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 
-public class SortButton extends SpriteIconButton.CenteredIcon {
+public class SortButton extends SpriteIconButton {
 	private static final int WIDTH = 11;
 	private static final int HEIGHT = 11;
-	private static final int SPRITE_WIDTH = 11;
-	private static final int SPRITE_HEIGHT = 11;
 	private static final Component ANNOTATION = Component.translatable("text.sort_it_out.sort");
-	private static final Identifier SPRITE = SortItOut.id("sort_button");
-	private static final Identifier HOVERED_SPRITE = SortItOut.id("sort_button_hovered");
+	private static final ScaledWidgetSprites SPRITES = new ScaledWidgetSprites(new WidgetSprites(SortItOut.id("sort_button"), SortItOut.id("sort_button_hovered")), WIDTH, HEIGHT);
 	private final AbstractContainerMenu menu;
 	private final Slot slot;
 
 	public SortButton(int x, int y, AbstractContainerMenu menu, Slot slot) {
-		super(WIDTH, HEIGHT, ANNOTATION, SPRITE_WIDTH, SPRITE_HEIGHT, 0, 0, new WidgetSprites(SPRITE, SPRITE, HOVERED_SPRITE, HOVERED_SPRITE), SortButton::onPress, null, null, false);
+		super(x, y, WIDTH, HEIGHT, ANNOTATION, SPRITES, DisplayState.ICON_ONLY, SortButton::onPress, null, (_) -> ANNOTATION.copy(), true);
 		this.menu = menu;
 		this.slot = slot;
-		this.setX(x);
-		this.setY(y);
 	}
 
 	private static void onPress(Button button) {
@@ -37,6 +29,7 @@ public class SortButton extends SpriteIconButton.CenteredIcon {
 			}
 
 			SortItOutClient.sortOnEitherSide(sortButton.menu, sortButton.slot);
+			sortButton.setLoading(false);
 		} else {
 			throw new IllegalStateException("SortButton::onPress called with non SortButton argument");
 		}

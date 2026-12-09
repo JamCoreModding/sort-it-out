@@ -2,9 +2,14 @@ package io.github.jamalam360.sort_it_out;
 
 import io.github.jamalam360.jamlib.JamLib;
 import io.github.jamalam360.jamlib.api.events.ServerLifecycleEvents;
+import io.github.jamalam360.jamlib.api.registry.DeferredRegistry;
 import io.github.jamalam360.sort_it_out.command.SortItOutCommands;
+import io.github.jamalam360.sort_it_out.command.SuggestSlotSortingTrigger;
+import io.github.jamalam360.sort_it_out.command.SuggestSortingComparator;
 import io.github.jamalam360.sort_it_out.network.PacketHandlers;
 import io.github.jamalam360.sort_it_out.util.CreativeModeTabLookup;
+import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,9 +23,13 @@ public class SortItOut {
 	public static final String MOD_ID = "sort_it_out";
 	public static final String MOD_NAME = "Sort It Out!";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
+	private static final DeferredRegistry<SerializableCustomSuggestion.Type<?>> SUGGEST_TYPES = DeferredRegistry.create(MOD_ID, BuiltInRegistries.COMMAND_SUGGESTION_TYPE);
 
 	public static void init() {
 		JamLib.checkForJarRenaming(SortItOut.class);
+		SUGGEST_TYPES.register("sorting_comparator", () -> SuggestSortingComparator.TYPE);
+		SUGGEST_TYPES.register("slot_sorting_trigger", () -> SuggestSlotSortingTrigger.TYPE);
+		SUGGEST_TYPES.registerEntries();
 		SortItOutCommands.register();
 		PacketHandlers.register();
 		ServerLifecycleEvents.STARTED.listen((server) -> CreativeModeTabLookup.INSTANCE.buildLookup(server.overworld()));

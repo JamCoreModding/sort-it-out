@@ -2,8 +2,6 @@ package io.github.jamalam360.sort_it_out.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import io.github.jamalam360.jamlib.api.config.ConfigManager;
 import io.github.jamalam360.jamlib.api.events.CommandRegistrationEvent;
@@ -15,6 +13,8 @@ import io.github.jamalam360.sort_it_out.preference.UserPreferences;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,8 +30,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import static com.mojang.brigadier.arguments.BoolArgumentType.bool;
-import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
 import static io.github.jamalam360.sort_it_out.command.Arguments.*;
 import static io.github.jamalam360.sort_it_out.command.CommandFeedback.*;
 import static net.minecraft.commands.Commands.argument;
@@ -58,7 +56,7 @@ public class SortItOutCommands {
 						.then(literal("preferences")
 								.then(literal("invertSorting")
 										.executes(SortItOutCommands::echoInvertSorting)
-										.then(argument("value", bool())
+										.then(argument("value", BooleanArgument.bool())
 												.executes(SortItOutCommands::setInvertSorting)
 										)
 								)
@@ -92,7 +90,7 @@ public class SortItOutCommands {
 						.then(
 								literal("barrel")
 										.then(
-												argument("size", integer(1, 27))
+												argument("size", IntegerArgument.integer(1, 27))
 														.executes(SortItOutCommands::spawnBarrel)
 										)
 						)
@@ -115,7 +113,7 @@ public class SortItOutCommands {
 	}
 
 	private static int setInvertSorting(CommandContext<CommandSourceStack> ctx) {
-		modifyConfig(ctx, (prefs) -> prefs.invertSorting = BoolArgumentType.getBool(ctx, "value"));
+		modifyConfig(ctx, (prefs) -> prefs.invertSorting = BooleanArgument.getBool(ctx, "value"));
 		ctx.getSource().sendSuccess(() -> formatInvertSorting(ctx), false);
 		return Command.SINGLE_SUCCESS;
 	}
@@ -155,7 +153,7 @@ public class SortItOutCommands {
 	}
 
 	private static int spawnBarrel(CommandContext<CommandSourceStack> ctx) {
-		int size = IntegerArgumentType.getInteger(ctx, "size");
+		int size = IntegerArgument.getInteger(ctx, "size");
 		ServerPlayer player = ctx.getSource().getPlayer();
 		Level level = player.level();
 		level.setBlock(player.getOnPos(), Blocks.BARREL.defaultBlockState(), Block.UPDATE_ALL);
