@@ -5,15 +5,14 @@ import io.github.jamalam360.sort_it_out.client.SortItOutClient;
 import io.github.jamalam360.sort_it_out.client.button.ScreenSortButton;
 import io.github.jamalam360.sort_it_out.client.button.ScreenSortButtonsLoader;
 import io.github.jamalam360.sort_it_out.client.gui.SortButton;
+import io.github.jamalam360.sort_it_out.client.worker.ClientSortWorker;
 import io.github.jamalam360.sort_it_out.network.BidirectionalUserPreferencesUpdatePacket;
 import io.github.jamalam360.sort_it_out.util.AbstractContainerMenuMixinImpl;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -71,6 +70,17 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 	private void sort_it_out$checkForLeftOrTopPosChange(CallbackInfo ci) {
 		if (this.leftPos != this.sort_it_out$previousLeftPos || this.topPos != this.sort_it_out$previousTopPos) {
 			this.sort_it_out$initButtons();
+		}
+	}
+
+	@Inject(
+			method = "slotClicked",
+			at = @At("HEAD"),
+			cancellable = true
+	)
+	private void sort_it_out$blockClicksWhileClientSorting(Slot slot, int slotId, int buttonNum, ClickType type, CallbackInfo ci) {
+		if (ClientSortWorker.INSTANCE.isWorking()) {
+			ci.cancel();
 		}
 	}
 
