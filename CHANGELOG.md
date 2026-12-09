@@ -1,1 +1,2 @@
-Update to 26.4
+- Update to 26.4.
+- Improve client-sorting logic.
