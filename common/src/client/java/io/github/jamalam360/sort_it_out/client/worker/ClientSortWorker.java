@@ -66,7 +66,15 @@ public class ClientSortWorker {
 			return;
 		}
 
-		if (!action.execute(this.minecraft)) {
+		boolean succeeded;
+		try {
+			succeeded = this.minecraft.submit(() -> action.execute(this.minecraft)).join();
+		} catch (Exception e) {
+			SortItOut.LOGGER.error("Failed to execute sort action", e);
+			succeeded = false;
+		}
+
+		if (!succeeded) {
 			SortItOut.LOGGER.info("Aborting sort because an action failed to complete successfully");
 			this.stop();
 		}

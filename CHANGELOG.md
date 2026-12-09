@@ -1,1 +1,1 @@
-- Add 'None' slot sorting trigger (sorting only triggered by sort keybind or button) (#32).
+- Improve client-sorting logic.

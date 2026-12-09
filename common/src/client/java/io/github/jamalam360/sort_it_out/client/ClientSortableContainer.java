@@ -79,15 +79,27 @@ public class ClientSortableContainer implements SortableContainer {
 				this.moveStack(b, a);
 			} else if (bItem.isEmpty()) {
 				this.moveStack(a, b);
-			} else if (!ContainerSorterUtil.canMerge(aItem, bItem)) {
-				this.pickup(a, aItem);
-				this.placeAndPickupItemInSlot(b, aItem, bItem);
-				this.place(a, bItem);
-			} else {
-				int tempSlot = this.findWorkingSlot(aItem, a, b);
+			} else if (ContainerSorterUtil.canMerge(aItem, bItem)) {
+				int tempSlot = this.findEmptySlot(a, b);
+				if (tempSlot == -1) {
+					return;
+				}
+
 				this.moveStack(a, tempSlot);
 				this.moveStack(b, a);
 				this.moveStack(tempSlot, b);
+			} else if (ItemStack.isSameItemSameTags(aItem, bItem)) {
+				int full = aItem.getCount() >= aItem.getMaxStackSize() ? a : b;
+				int other = full == a ? b : a;
+				ItemStack fullItem = full == a ? aItem : bItem;
+				ItemStack otherItem = full == a ? bItem : aItem;
+				this.pickup(full, fullItem);
+				this.placeAndPickupItemInSlot(other, fullItem, otherItem);
+				this.place(full, otherItem);
+			} else {
+				this.pickup(a, aItem);
+				this.placeAndPickupItemInSlot(b, aItem, bItem);
+				this.place(a, bItem);
 			}
 		}
 	}
@@ -133,14 +145,14 @@ public class ClientSortableContainer implements SortableContainer {
 		this.workingContainer.set(slot, carried.copy());
 	}
 
-	private int findWorkingSlot(ItemStack workingItem, int... blacklist) {
+	private int findEmptySlot(int... blacklist) {
 		for (int i = 0; i < this.size; i++) {
 			int finalI = i;
 			if (Arrays.stream(blacklist).anyMatch((b) -> finalI == b)) {
 				continue;
 			}
 
-			if (this.getItem(i).isEmpty() || this.getItem(i).getItem() != workingItem.getItem()) {
+			if (this.getItem(i).isEmpty() && this.containerToMenuSlots.containsKey(i)) {
 				return i;
 			}
 		}
